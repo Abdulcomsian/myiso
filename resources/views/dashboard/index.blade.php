@@ -6,7 +6,7 @@
     <div class="am-page-header">
         <div>
             <h2>Welcome, {{Auth::user()->name}}</h2>
-            <p>Your ISO management portal</p>
+            <p>Your ISO Management Portal</p>
         </div>
     </div>
 

@@ -9,7 +9,7 @@
     @php
         [$key, $title, $shape] = $t;
         $d   = $charts[$key];
-        /* Not every figure on this dashboard is a ratio. The QMS Activity
+        /* Not every figure on this dashboard is a ratio. The activity
            card is a series - twelve counts over twelve months - and has no
            share to take a percentage of, so there is a nought behind it
            rather than a missing key. */
@@ -63,7 +63,7 @@
             /* SHAPE before key, and the order matters.
 
                Two tiles are built from the 'certificates' figures: the Next
-               Renewal countdown at the top of the page, and this card
+               Audit Due countdown at the top of the page, and this card
                listing all three standards. They share a key, so a chain that
                tested the key first gave this card the countdown's branch -
                two running clocks on one page, and a headline reading 1,547
@@ -335,7 +335,13 @@
                      `p { text-align: justify; color: #040404 !important }`,
                      which spaced these words out across the line and took the
                      colour off them. Not a p, not its problem. --}}
-                <div class="amk-tile__sub">{{ $sub }}</div>
+                {{-- ucfirst here and not in the strings: the same $sub is the
+                     back half of a sentence in the tooltip and the aria-label
+                     above, where a capital in the middle would read as a
+                     mistake. Capitalising at the point of printing also
+                     catches the empty-state lines, which no account with
+                     data ever shows. --}}
+                <div class="amk-tile__sub">{{ ucfirst((string) $sub) }}</div>
             </div>
         </div>
         @endif
@@ -391,7 +397,7 @@
             @endphp
 
             <svg class="amk-chart__plot" viewBox="0 0 {{ $W }} {{ $H }}"
-                 role="img" aria-label="QMS activity, {{ $n }} months to {{ end($ms)['long'] }}: {{ number_format($d['total']) }} records added, of which {{ array_sum(array_column($ms, 'ncr')) }} nonconformities">
+                 role="img" aria-label="Management system activity, {{ $n }} months to {{ end($ms)['long'] }}: {{ number_format($d['total']) }} records added, of which {{ array_sum(array_column($ms, 'ncr')) }} nonconformities">
 
                 {{-- the axis: four gridlines and a label apiece. Recessive,
                      because a gridline is there to be measured against and
@@ -441,8 +447,8 @@
             </svg>
 
             <ul class="amk-keys">
-                <li><span class="amk-keys__dot amk-keys__dot--bar"></span>Records added</li>
-                <li><span class="amk-keys__dot amk-keys__dot--line"></span>Nonconformities raised</li>
+                <li><span class="amk-keys__dot amk-keys__dot--bar"></span>Records Added</li>
+                <li><span class="amk-keys__dot amk-keys__dot--line"></span>Non-Conformities Raised</li>
             </ul>
 
             @php
@@ -461,17 +467,17 @@
             @endphp
             <div class="amk-foot">
                 <div>
-                    <span class="amk-foot__k">This month</span>
+                    <span class="amk-foot__k">This Month</span>
                     <span class="amk-foot__v">{{ $d['thisMonth'] }}</span>
                     <span class="amk-foot__d amk-foot__d--{{ $dir }}"
                           data-amk-tip="{{ $d['thisMonth'] }} this month against {{ $d['lastMonth'] }} last month">{!! $arrow !!} {{ $chgText }}</span>
                 </div>
                 <div>
-                    <span class="amk-foot__k">Last month</span>
+                    <span class="amk-foot__k">Last Month</span>
                     <span class="amk-foot__v">{{ $d['lastMonth'] }}</span>
                 </div>
                 <div>
-                    <span class="amk-foot__k">12-month total</span>
+                    <span class="amk-foot__k">12-Month Total</span>
                     <span class="amk-foot__v">{{ number_format($d['total']) }}</span>
                 </div>
             </div>
@@ -596,9 +602,9 @@
                            is a status hue saying nothing. */
                         $state = [
                             'expired' => ['Expired',      '&#10005;'],
-                            'soon'    => ['Expires soon', '&#33;'],
-                            'current' => ['In date',      '&#10003;'],
-                            'none'    => ['Not recorded', '&#8211;'],
+                            'soon'    => ['Expires Soon', '&#33;'],
+                            'current' => ['In Date',      '&#10003;'],
+                            'none'    => ['Not Recorded', '&#8211;'],
                         ][$c['status']];
 
                         if (!$c['onFile']) {
@@ -632,11 +638,11 @@
             @endphp
             <div class="amk-foot">
                 <div>
-                    <span class="amk-foot__k">In date</span>
+                    <span class="amk-foot__k">In Date</span>
                     <span class="amk-foot__v">{{ $tally['current'] }}</span>
                 </div>
                 <div>
-                    <span class="amk-foot__k">Due soon</span>
+                    <span class="amk-foot__k">Due Soon</span>
                     <span class="amk-foot__v">{{ $tally['soon'] }}</span>
                 </div>
                 <div>

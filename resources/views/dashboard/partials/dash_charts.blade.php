@@ -44,7 +44,7 @@
     /* Ring, rail, ring, rail. The alternation is the point: the same figure
        drawn the same way four times across one row stops being read.
 
-       The fourth is Next Renewal - the countdown to whichever certificate
+       The fourth is Next Audit Due - the countdown to whichever certificate
        runs out first, which is the same date the page header prints. It gets
        a rail rather than a ring because a ring beside a running clock was
        competing with the one thing on that card worth watching. The three
@@ -60,14 +60,14 @@
          - training put the person on nine courses in the same box as the
            person on one
 
-       Next Renewal keeps a single figure because it genuinely is one: the
+       Next Audit Due keeps a single figure because it genuinely is one: the
        days to the nearest date. It gets a half circle rather than a full
        one so the running clock beside it is not competing with a ring. */
     $amkRatio = [
         ['objectives',      'Objectives Tracker', 'donut'],
         ['requirements',    'Requirements Due',   'area'],
         ['training',        'Employee Training',  'donut'],
-        ['certificates',    'Next Renewal',       'gauge'],
+        ['certificates',    'Next Audit Due',     'gauge'],
     ];
     /* Nothing takes the full width any more. The chart was given a whole row
        and came out half a screen tall; at half width it is the shape the
@@ -76,7 +76,7 @@
        the right. */
     $amkWide   = [];
     $amkDetail = [
-        ['activity',     'QMS Activity',       'chart'],
+        ['activity',     'Management System Activity', 'chart'],
         ['certificates', 'Certificate Expiry', 'certs'],
     ];
 
@@ -364,14 +364,25 @@
     .amk-seg--at_risk      { --amk-part: #E8590C; }
     .amk-seg--not_achieved { --amk-part: #C92A2A; }
 
-    /* The training buckets are ordinal rather than categorical - more is
-       better - so they are steps of one hue, not three hues. 11.80 and 3.12
-       on white with 3.79 between them, which clears the 2:1 an ordinal ramp
-       needs; "nothing on file" takes the grey because it is an absence
-       rather than a step. */
+    /* The two buckets that hold trained people are ordinal - more is
+       better - so they are steps of one hue: 11.80 and 3.12 on white.
+
+       "Nothing on file" is red, and deliberately not the grey the rest of
+       this dashboard uses for an absence. On an ISO portal a member of
+       staff with no training on record is not missing data, it is the
+       finding itself, and the client asked for it to read that way. Note
+       what that means in practice: of the clients who have staff, most
+       have nobody trained, so this card will be mostly red for them. That
+       is the point of it rather than a fault in it.
+
+       Measured, not assumed: 11.80, 3.12 and 5.46 against white, so every
+       mark clears the 3:1 a mark needs, and the three sit 32.0, 32.8 and
+       32.3 apart in OKLab, so no two can be mistaken for each other. The
+       red is the same #C92A2A an expired certificate and a missed
+       objective already use - red means the same thing everywhere here. */
     .amk-seg--several { --amk-part: #05402E; }
     .amk-seg--one     { --amk-part: #0CA678; }
-    .amk-seg--none    { --amk-part: #868E96; }
+    .amk-seg--none    { --amk-part: #C92A2A; }
 
     /* ---- the area: the load coming over the next six months ----
 
@@ -541,7 +552,7 @@
     .amk-seg--not_achieved   { --amk-tip-bg: #8A1D1D; }
     .amk-seg--several        { --amk-tip-bg: #05402E; }
     .amk-seg--one            { --amk-tip-bg: #06603F; }
-    .amk-seg--none           { --amk-tip-bg: #434A52; }
+    .amk-seg--none           { --amk-tip-bg: #8A1D1D; }
 
     .amk-tip {
         position: fixed; z-index: 1090; max-width: 260px;
