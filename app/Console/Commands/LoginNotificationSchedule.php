@@ -47,14 +47,22 @@ class LoginNotificationSchedule extends Command
         // level, not duplicated at 3-month and 6-month for the same inactivity period.
         $thresholds = [300, 180, 90];
 
-        $users = User::whereNotNull('last_login')
-            ->where('last_login', '<=', Carbon::now()->subDays(90))
+        // COALESCE rather than whereNotNull: a client who registered and never
+        // signed in has no last_login at all, and the old query dropped every
+        // one of them. They are precisely the people this reminder exists for,
+        // and they were the only ones who could never receive it.
+        //
+        // Falling back to the day the account was created is also how the
+        // client states the rule - the count runs from sign-up, and a first
+        // sign-in takes over from then on.
+        $users = User::whereRaw('COALESCE(last_login, created_at) <= ?', [Carbon::now()->subDays(90)])
             ->where('id', '!=', $userIdToExclude)
             ->get();
 
         foreach ($users as $u) {
             try {
-                $totalDays = (int) Carbon::parse($u->last_login)->diffInDays(now());
+                $basis     = $u->last_login ?: $u->created_at;
+                $totalDays = (int) Carbon::parse($basis)->diffInDays(now());
 
                 foreach ($thresholds as $days) {
                     if ($totalDays < $days) {
@@ -67,7 +75,7 @@ class LoginNotificationSchedule extends Command
                     $alreadySent = DB::table('send_notification')
                         ->where('send_to', $u->id)
                         ->where('total_days', $days)
-                        ->where('created_at', '>', $u->last_login)
+                        ->where('created_at', '>', $basis)
                         ->exists();
 
                     if ($alreadySent) {
