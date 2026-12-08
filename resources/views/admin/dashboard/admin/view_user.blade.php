@@ -109,6 +109,15 @@
             </div>
         @endif
 
+        {{-- the twin of the block above. A controller could already turn a
+             form away, but this page had nowhere to say so, so the refusal
+             arrived as a page that simply looked unchanged. --}}
+        @if ($message = Session::get('error'))
+            <div class="am-card" style="padding:14px 20px;margin-bottom:16px;color:#b02525;background:rgba(201,42,42,0.08);">
+                <i class="fa fa-exclamation-circle"></i> {{ $message }}
+            </div>
+        @endif
+
         <div class="am-card">
             <div class="am-card__toolbar">
                 <form method="GET" action="{{ url('/view_user') }}" class="am-search" id="amUsersSearchForm" style="margin:0;">
@@ -947,17 +956,26 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso9001_certificate">ISO9001 Certificate:</label>&nbsp;&nbsp;
-                                    <span id="view_9001"> </span>&nbsp;&nbsp;
-                                    <a href="#" data-handle="iso9001" class="iso9001 delete-certificate">Delete</a>
+                                    <label for="iso9001_certificate">ISO9001 Certificate:</label>
                                     <input type="file" id="iso9001_certificate" accept=".pdf"
                                            name="iso9001_certificate">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_9001"> </span>&nbsp;&nbsp; <a href="#" data-handle="iso9001" class="iso9001 delete-certificate">Delete</a>
+                                    </div>
                                     <!--<button type="button" class="new-file-upload"-->
                                     <!--        onclick="document.getElementById('iso9001_certificate').click()">Attach File-->
                                     <!--</button>-->
                                 </div>
 
 
+
+                                {{-- The next surveillance audit. Left empty, the client's dashboard counts
+                                     to the next anniversary of the expiry date instead. --}}
+                                <div class="col-lg-4">
+                                    <label for="iso9001_renewaldate">Renewal due date:</label>
+                                    <input type="date" id="iso9001_renewaldate" max="2999-12-31"
+                                           name="iso9001_renewaldate" class="form-control" placeholder="Renewal Due Date">
+                                </div>
 
                                 <div class="col-lg-4">
                                     <label for="iso9001_expirydate">Expiry date:</label>
@@ -976,9 +994,11 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso9001_audit_report">ISO9001 Audit Report:</label>&nbsp;&nbsp;
-                                    <span id="view_iso9001_audit"></span>
+                                    <label for="iso9001_audit_report">ISO9001 Audit Report:</label>
                                     <input type="file" id="iso9001_audit_report" accept=".pdf" name="iso9001_audit_report">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso9001_audit"></span>
+                                    </div>
                                 </div>
 
                                 <div class="col-lg-4">
@@ -988,9 +1008,11 @@
                                 </div>
 
                                 <div class="col-lg-4">
-                                    <label for="iso9001_qa_agreement">ISO9001 QA Agreement:</label>&nbsp;&nbsp;
-                                    <span id="view_iso9001_qa"></span>
+                                    <label for="iso9001_qa_agreement">ISO9001 QA Agreement:</label>
                                     <input type="file" id="iso9001_qa_agreement" accept=".pdf" name="iso9001_qa_agreement">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso9001_qa"></span>
+                                    </div>
                                 </div>
 
                             </div>
@@ -1001,15 +1023,22 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso14001_certificate">ISO14001 Certificate:</label>&nbsp;&nbsp;<span
-                                            id="view_4001"></span>&nbsp;&nbsp;<a href="#" data-handle="iso14001"
-                                                                                 class="iso4001 delete-certificate">Delete</a>
+                                    <label for="iso14001_certificate">ISO14001 Certificate:</label>
                                     <input type="file" id="iso14001_certificate" accept=".pdf"
                                            name="iso14001_certificate">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_4001"></span>&nbsp;&nbsp;<a href="#" data-handle="iso14001" class="iso4001 delete-certificate">Delete</a>
+                                    </div>
                                     <!--<button type="button" class="new-file-upload"-->
                                     <!--        onclick="document.getElementById('iso14001_certificate').click()">Attach-->
                                     <!--    File-->
                                     <!--</button>-->
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <label for="iso14001_renewaldate">Renewal due date:</label>
+                                    <input type="date" id="iso14001_renewaldate" max="2999-12-31"
+                                           name="iso14001_renewaldate" class="form-control" placeholder="Renewal Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1036,9 +1065,11 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso14001_audit_report">ISO14001 Audit Report:</label>&nbsp;&nbsp;
-                                    <span id="view_iso14001_audit"></span>
+                                    <label for="iso14001_audit_report">ISO14001 Audit Report:</label>
                                     <input type="file" id="iso14001_audit_report" accept=".pdf" name="iso14001_audit_report">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso14001_audit"></span>
+                                    </div>
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1048,9 +1079,11 @@
                                 </div>
 
                                 <div class="col-lg-4">
-                                    <label for="iso14001_qa_agreement">ISO14001 QA Agreement:</label>&nbsp;&nbsp;
-                                    <span id="view_iso14001_qa"></span>
+                                    <label for="iso14001_qa_agreement">ISO14001 QA Agreement:</label>
                                     <input type="file" id="iso14001_qa_agreement" accept=".pdf" name="iso14001_qa_agreement">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso14001_qa"></span>
+                                    </div>
                                 </div>
 
                             </div>
@@ -1058,11 +1091,18 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso45001_certificate">ISO45001 Certificate:</label>&nbsp;&nbsp;
-                                    <span id="view_45001"></span>
-                                    &nbsp;&nbsp; <a href="#" data-handle="iso45001" class="iso45001 delete-certificate">Delete</a>
+                                    <label for="iso45001_certificate">ISO45001 Certificate:</label>
                                     <input type="file" id="iso45001_certificate" accept=".pdf"
                                            name="iso45001_certificate">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_45001"></span> &nbsp;&nbsp; <a href="#" data-handle="iso45001" class="iso45001 delete-certificate">Delete</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <label for="iso45001_renewaldate">Renewal due date:</label>
+                                    <input type="date" id="iso45001_renewaldate" max="2999-12-31"
+                                           name="iso45001_renewaldate" class="form-control" placeholder="Renewal Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1089,9 +1129,11 @@
                             <div class="form-group row">
 
                                 <div class="col-lg-4">
-                                    <label for="iso45001_audit_report">ISO45001 Audit Report:</label>&nbsp;&nbsp;
-                                    <span id="view_iso45001_audit"></span>
+                                    <label for="iso45001_audit_report">ISO45001 Audit Report:</label>
                                     <input type="file" id="iso45001_audit_report" accept=".pdf" name="iso45001_audit_report">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso45001_audit"></span>
+                                    </div>
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1101,9 +1143,11 @@
                                 </div>
 
                                 <div class="col-lg-4">
-                                    <label for="iso45001_qa_agreement">ISO45001 QA Agreement:</label>&nbsp;&nbsp;
-                                    <span id="view_iso45001_qa"></span>
+                                    <label for="iso45001_qa_agreement">ISO45001 QA Agreement:</label>
                                     <input type="file" id="iso45001_qa_agreement" accept=".pdf" name="iso45001_qa_agreement">
+                                    <div style="margin-top:5px;">
+                                        <span id="view_iso45001_qa"></span>
+                                    </div>
                                 </div>
 
                             </div>
@@ -1844,14 +1888,17 @@
                 $("textarea[name='Company_overview']").val(data.Company_overview);
 
                 $("input[name='iso9001_expirydate']").val(data.iso9001_expirydate);
+                $("input[name='iso9001_renewaldate']").val(data.iso9001_renewaldate);
                 // $("input[name='iso9001_expirydate']").val(formattedDate);
 
                 $("textarea[name='iso9001_description']").val(data.iso9001_description);
 
                 $("input[name='iso14001_expirydate']").val(data.iso14001_expirydate);
+                $("input[name='iso14001_renewaldate']").val(data.iso14001_renewaldate);
                 $("textarea[name='iso14001_description']").val(data.iso14001_description);
 
                 $("input[name='iso45001_expirydate']").val(data.iso45001_expirydate);
+                $("input[name='iso45001_renewaldate']").val(data.iso45001_renewaldate);
                 $("textarea[name='iso45001_description']").val(data.iso45001_description);
 
                 if (data.profile_image) {
@@ -2034,12 +2081,15 @@
                 $("textarea[name='audit_comment']").val(data.audit_comment);
 
                 $("input[name='iso9001_expirydate']").val(data.iso9001_expirydate);
+                $("input[name='iso9001_renewaldate']").val(data.iso9001_renewaldate);
                 $("textarea[name='iso9001_description']").val(data.iso9001_description);
 
                 $("input[name='iso14001_expirydate']").val(data.iso14001_expirydate);
+                $("input[name='iso14001_renewaldate']").val(data.iso14001_renewaldate);
                 $("textarea[name='iso14001_description']").val(data.iso14001_description);
 
                 $("input[name='iso45001_expirydate']").val(data.iso45001_expirydate);
+                $("input[name='iso45001_renewaldate']").val(data.iso45001_renewaldate);
                 $("textarea[name='iso45001_description']").val(data.iso45001_description);
 
                 if (data.profile_image) {
@@ -2457,6 +2507,43 @@ $('#drop-area').on('drop', function(e) {
         var p = parseInt(btn.getAttribute('data-page'), 10);
         if (!isNaN(p) && p > 0) fetchPage(p);
     });
+})();
+</script>
+
+<script>
+/* The renewal date cannot be later than its own certificate's expiry.
+   The controllers refuse such a form outright; this only saves the admin
+   the round trip by handing the limit to the date picker itself.
+
+   Each renewal input is paired with the expiry input in ITS OWN form, so
+   the read-only View modal - which holds inputs of the same name - can
+   never be read by mistake.
+
+   focusin as well as change: the edit modals are filled by jQuery .val(),
+   which fires no change event, so the limit is refreshed the moment the
+   admin reaches the field. */
+(function () {
+    function limit(renewal) {
+        if (!renewal || !renewal.name || renewal.name.indexOf('_renewaldate') < 0) return;
+        var form = renewal.closest('form');
+        if (!form) return;
+        var expiry = form.querySelector('[name="'
+                   + renewal.name.replace('_renewaldate', '_expirydate') + '"]');
+        if (!expiry) return;
+        if (expiry.value) renewal.max = expiry.value;
+        else renewal.removeAttribute('max');
+    }
+
+    function fromExpiry(expiry) {
+        if (!expiry || !expiry.name || expiry.name.indexOf('_expirydate') < 0) return;
+        var form = expiry.closest('form');
+        if (!form) return;
+        limit(form.querySelector('[name="'
+            + expiry.name.replace('_expirydate', '_renewaldate') + '"]'));
+    }
+
+    document.addEventListener('change',  function (e) { fromExpiry(e.target); limit(e.target); });
+    document.addEventListener('focusin', function (e) { limit(e.target); });
 })();
 </script>
 

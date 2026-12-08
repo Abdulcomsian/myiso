@@ -398,6 +398,47 @@ return $list;
     }
 
     /**
+     * A renewal date later than its own certificate's expiry, or null.
+     *
+     * Such a date is one the client can never audit against: the
+     * certificate is gone before the audit falls due, and their dashboard
+     * would count down past the day the certificate dies on - reading as
+     * two years of room on a certificate with two months left.
+     *
+     * Read off the REQUEST, not the record, so the admin is told about
+     * the two dates they just typed, and run before anything is written
+     * or any file moved, so a form turned away leaves the record exactly
+     * as it was.
+     */
+    private function renewalDateProblem(Request $request)
+    {
+        $standards = ['iso9001' => 'ISO 9001', 'iso14001' => 'ISO 14001',
+                      'iso45001' => 'ISO 45001'];
+
+        foreach ($standards as $std => $label) {
+            $renewal = $request->input($std . '_renewaldate');
+            $expiry  = $request->input($std . '_expirydate');
+            /* nothing typed, or no expiry to measure against. A renewal
+               date on a certificate with no expiry is inert anyway - the
+               card has no row to put it on - so it is not worth refusing
+               a whole form over. */
+            if (!$renewal || !$expiry) continue;
+
+            $r = strtotime($renewal);
+            $e = strtotime($expiry);
+            // not dates at all: not this check's business to rule on
+            if ($r === false || $e === false) continue;
+
+            if ($r > $e) {
+                return $label . ': the renewal due date (' . date('j M Y', $r)
+                     . ') falls after the certificate expires (' . date('j M Y', $e)
+                     . '). A surveillance audit cannot come after the certificate it checks.';
+            }
+        }
+        return null;
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -416,6 +457,11 @@ public function store(Request $request)
                 'password' => 'required',
                 'email' => 'required'
             ]);
+
+            // this page already shows an "Error" flash, so it needs no view change
+            if ($problem = $this->renewalDateProblem($request)) {
+                return redirect('/add_user')->with("Error", $problem);
+            }
             $pass = $request->input('password');
             $addusers = new AddUsers();
             if ($request->file('user_image'))
@@ -516,6 +562,15 @@ public function store(Request $request)
                     $addusers->qa_certification = $qa_certification_path;
                 }
             }
+             /* Unconditional, unlike the expiry dates above, which are only
+                written when a certificate FILE comes with them. A renewal
+                date typed without a new upload would otherwise be taken and
+                dropped. Empty stays null rather than becoming 1970-01-01,
+                which is what strtotime('') turns into. */
+             foreach (['iso9001', 'iso14001', 'iso45001'] as $std) {
+                 $addusers->{$std . '_renewaldate'} = $request->filled($std . '_renewaldate')
+                     ? $request->input($std . '_renewaldate') : null;
+             }
              $addusers->audit_comment=$request->input('audit_comment');
 
             //$addusers->expiry_date=$request->input('expiry_date');
@@ -1259,6 +1314,10 @@ public function store(Request $request)
      */
       public function update(Request $request)
     {
+        if ($problem = $this->renewalDateProblem($request)) {
+            return redirect()->back()->with('error', $problem);
+        }
+
         $id = $request->id;
         $user = AddUsers::find($id);
         if ($request->input('password') != '' || !empty($request->input('password')))
@@ -1291,6 +1350,9 @@ public function store(Request $request)
             $user->iso9001_certificate = $path;
         }
         $user->iso9001_expirydate = $request->input('iso9001_expirydate');
+        // empty stays null - a date column will not take ''
+        $user->iso9001_renewaldate = $request->filled('iso9001_renewaldate')
+            ? $request->input('iso9001_renewaldate') : null;
         $user->iso9001_description = $request->input('iso9001_description');
 
         if ($request->file('iso14001_certificate')) {
@@ -1307,6 +1369,9 @@ public function store(Request $request)
 
         }
         $user->iso14001_expirydate = $request->input('iso14001_expirydate');
+        // empty stays null - a date column will not take ''
+        $user->iso14001_renewaldate = $request->filled('iso14001_renewaldate')
+            ? $request->input('iso14001_renewaldate') : null;
         $user->iso14001_description = $request->input('iso14001_description');
 
         if ($request->file('iso45001_certificate')) {
@@ -1324,6 +1389,9 @@ public function store(Request $request)
         }
 
         $user->iso45001_expirydate = $request->input('iso45001_expirydate');
+        // empty stays null - a date column will not take ''
+        $user->iso45001_renewaldate = $request->filled('iso45001_renewaldate')
+            ? $request->input('iso45001_renewaldate') : null;
         $user->iso45001_description = $request->input('iso45001_description');
 
         $user->country=$request->input('country');

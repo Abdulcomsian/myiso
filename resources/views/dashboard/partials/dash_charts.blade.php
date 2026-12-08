@@ -34,24 +34,17 @@
     /* in display order: the key, the title, the shape, the hue */
     /* Two groups, laid out separately.
 
-       The first four are each one ratio, so they share a row and narrow to
-       quarter width on a wide screen.
+       The first three are each one ratio, so they share a row and narrow to
+       third width on a wide screen.
 
-       The last two are not one ratio. Certificate Expiry has three standards
+       The last two are not one ratio. Next Audit Due has three standards
        behind it and Customer Review has four scores, and a single figure was
        hiding most of both. Each needs room for its parts, so they sit two to
        a row at half width and never narrower, whatever the screen does. */
-    /* Ring, rail, ring, rail. The alternation is the point: the same figure
-       drawn the same way four times across one row stops being read.
+    /* Ring, rail, ring. The alternation is the point: the same figure
+       drawn the same way three times across one row stops being read.
 
-       The fourth is Next Audit Due - the countdown to whichever certificate
-       runs out first, which is the same date the page header prints. It gets
-       a rail rather than a ring because a ring beside a running clock was
-       competing with the one thing on that card worth watching. The three
-       standards behind it are broken out in full below. */
-    /* Four cards, four different marks, and that is the point. A row of the
-       same shape four times stops being read as four figures - and three of
-       these had more behind them than one ratio could show:
+       Each of the three has more behind it than one ratio could show:
 
          - five objective states were being folded into "on track or
            achieved" and everything else
@@ -60,14 +53,15 @@
          - training put the person on nine courses in the same box as the
            person on one
 
-       Next Audit Due keeps a single figure because it genuinely is one: the
-       days to the nearest date. It gets a half circle rather than a full
-       one so the running clock beside it is not competing with a ring. */
+       A fourth card used to sit here: the countdown to whichever
+       certificate runs out first. It is off the dashboard at the client's
+       request - the same date is already on the page header, and the card
+       below now carries the name, listing all three standards rather than
+       only the nearest one. Its entry is in $amkHidden, not deleted. */
     $amkRatio = [
         ['objectives',      'Objectives Tracker', 'donut'],
         ['requirements',    'Requirements Due',   'area'],
         ['training',        'Employee Training',  'donut'],
-        ['certificates',    'Next Audit Due',     'gauge'],
     ];
     /* Nothing takes the full width any more. The chart was given a whole row
        and came out half a screen tall; at half width it is the shape the
@@ -77,7 +71,7 @@
     $amkWide   = [];
     $amkDetail = [
         ['activity',     'Management System Activity', 'chart'],
-        ['certificates', 'Certificate Expiry', 'certs'],
+        ['certificates', 'Next Audit Due', 'certs'],
     ];
 
     /* Hidden, not deleted.
@@ -90,6 +84,7 @@
        deliberate trade: while it is only hidden, the data and the view can
        never drift apart. */
     $amkHidden = [
+        ['certificates', 'Next Audit Due', 'gauge'],
         ['audits',  'Audit Conformity', 'segments'],
         ['reviews', 'Customer Review',  'meters'],
     ];
@@ -174,10 +169,24 @@
        a list of four scores, and quarter width would crush both. One per row
        on a phone, two at fifty-fifty on anything bigger. */
 
-    /* Tighter than it was, at the client's asking. The four sit in a row
-       and all four take the height of the tallest, so the Objectives card
-       with five legend rows was setting it for everybody. */
-    .amk-tile { padding: 18px 20px; }
+    /* Tighter than it was, at the client's asking. The three sit in a row
+       and all three take the height of the tallest, so the Objectives card
+       with five legend rows was setting it for everybody.
+
+       A column, because the height a card is GIVEN and the height its
+       content needs are not the same thing. The mark takes the slack, so
+       what is left over is shared above and below it instead of all
+       falling under the last row - which is what made the shorter cards
+       in a row read as unfinished rather than roomy. */
+    .amk-tile { display: flex; flex-direction: column; padding: 18px 20px; }
+    .amk-donut, .amk-tile__body { flex: 1 1 auto; }
+    /* The card that follows its headline with a list hands the slack to
+       the list instead: the rows spread down the card and the figure stays
+       up against the title it belongs to, which is where it was read. */
+    .amk-tile--certificates .amk-tile__body { flex: 0 0 auto; }
+    .amk-tile--certificates .amk-certs {
+        flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+    }
 
     /* ---- the card head: a title and the badge beside it ----
 
@@ -400,12 +409,26 @@
         margin: 12px -20px -18px;      /* flush to the card's own edges */
         line-height: 0;
     }
-    .amk-area__svg { display: block; width: 100%; height: auto; }
+    /* A fixed band, not a ratio. width:100% against a 300x64 viewBox made
+       this grow with the card: at a third of a wide screen it stood over
+       100px tall and set the height of the whole row, so each donut card
+       beside it carried that difference as bare floor. Pinning it is safe
+       here and nowhere else on the page - the svg is already
+       preserveAspectRatio="none", and nothing in it loses its shape when
+       the two axes scale apart: the fill is an area, and the line and the
+       dots are both drawn with a stroke that does not scale. */
+    .amk-area__svg { display: block; width: 100%; height: 64px; }
     .amk-area__fill { fill: var(--amk-hue); opacity: .16; }
     .amk-area__line { fill: none; stroke: var(--amk-hue); stroke-width: 2;
                       stroke-linejoin: round; stroke-linecap: round;
                       vector-effect: non-scaling-stroke; }
-    .amk-area__dot  { fill: var(--amk-hue); }
+    /* A round cap on a line of no length, and not a circle. This svg
+       scales its two axes apart, so a circle would come out an ellipse
+       everywhere the card is not exactly 300 wide; a stroke marked
+       non-scaling is the one mark that keeps its shape at any width.
+       5 across is the r="2.5" it replaces. */
+    .amk-area__dot  { fill: none; stroke: var(--amk-hue); stroke-width: 5;
+                      stroke-linecap: round; vector-effect: non-scaling-stroke; }
     .amk-area__hit  { fill: transparent; }
     .amk-area__hit:hover { fill: rgba(0, 0, 0, .04); }
 
@@ -506,10 +529,26 @@
         animation: amk-grow .9s cubic-bezier(.22, .61, .36, 1) both;
     }
     /* the state each row is in, as one variable the row's own marks read */
-    .amk-cert--expired { --amk-state: #C92A2A; }
+    .amk-cert--overdue { --amk-state: #C92A2A; }
     .amk-cert--soon    { --amk-state: #E8590C; }
     .amk-cert--current { --amk-state: #2F9E44; }
     .amk-cert--none    { --amk-state: #868E96; }
+    /* an overdue row says the word rather than a count, and the word is
+       the one thing on the row that has to be read before anything else */
+    .amk-cert--overdue .amk-cert__days { color: var(--amk-state); }
+    /* the figure under each footer word, in that word's own colour, so the
+       tally and the rows above it are plainly the same three states. The
+       word is always there beside it - the colour is never the only thing
+       saying which is which.
+
+       Darker than the rows' own green and orange, and deliberately so:
+       those two are 3.45 and 3.58 to one on white, which is enough for
+       a 12px icon sitting beside a word but not for a 17px figure that
+       IS the content. These three are 5.41, 5.71 and 5.46 - the same
+       three hues, read as one weight, every one of them past AA. */
+    .amk-foot__v--current { color: #1B7A33; }
+    .amk-foot__v--soon    { color: #B04405; }
+    .amk-foot__v--overdue { color: #C92A2A; }
 
     /* a row answers to the keyboard as well as the mouse, so the tooltip is
        not something only a pointer can reach */
@@ -541,7 +580,7 @@
     .amk-tile--activity      { --amk-tip-bg: #1D3FA8; }
 
     /* and where a mark means something of its own, that wins over its card */
-    .amk-cert--expired       { --amk-tip-bg: #8A1D1D; }
+    .amk-cert--overdue       { --amk-tip-bg: #8A1D1D; }
     .amk-cert--soon          { --amk-tip-bg: #9A3A08; }
     .amk-cert--current       { --amk-tip-bg: #1A5C27; }
     .amk-cert--none          { --amk-tip-bg: #434A52; }

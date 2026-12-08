@@ -65,98 +65,134 @@ class DashboardCharts
     ];
 
     /**
-     * How long the certificates have left, and the nearest one to run out.
+     * When each certificate's next audit falls due, and which is nearest.
      *
      * This is the figure nearly everybody has: 176 of the 181 clients who
      * signed in over the last year carry at least one expiry date, against
      * 15-25% for any of the record tables. It is also the one with a deadline
-     * attached - 20 of them are already past their ISO 9001 date and another
-     * 10 go within ninety days - so it leads.
+     * attached, so it leads.
      *
-     * The headline is the nearest date, expired or not. A client with one
-     * certificate gone and two in hand should see the gone one.
+     * The countdown used to run to the EXPIRY, which on a three-year
+     * certificate is a date a client can do nothing about for two of those
+     * years: "669 d left" was the figure, and it told them nothing. An ISO
+     * certificate carries a surveillance audit every year in between, and
+     * THAT is the date worth watching, so the countdown runs to it instead.
+     *
+     * Where the audit falls comes from one of two places, in this order:
+     *
+     *   1. iso*_renewaldate, which the admin fills in on Edit User and
+     *      updates each year. Nothing moves it on its own, deliberately: a
+     *      date that rolled itself forward could never read as overdue, and
+     *      an overdue audit is the one thing on this card worth seeing.
+     *
+     *   2. failing that, the next anniversary of the expiry date. A
+     *      three-year certificate's surveillance audits fall on the same day
+     *      of the year as its expiry, so this is the real date rather than an
+     *      assumption - and it means 827 of the 840 clients here get a
+     *      correct annual countdown without anybody typing anything.
+     *
+     * A lapsed certificate gets neither. Its audit cycle ended with it, and a
+     * date invented ahead of it would be telling a client to book a
+     * surveillance audit for a certificate they no longer hold. It reads as
+     * overdue, measured against its expiry, which is the truth.
+     *
+     * The headline is the nearest of all of them, overdue or not. A client
+     * with one audit missed and two in hand should see the missed one.
      */
     private static function certificates($userId)
     {
-        $row = DB::table('users')->where('id', $userId)
-                 ->first(array_keys(self::CERTIFICATES));
+        $cols = [];
+        foreach (self::CERTIFICATES as $col => $label) {
+            $cols[] = $col;
+            $cols[] = self::renewalColumn($col);
+        }
+        $row = DB::table('users')->where('id', $userId)->first($cols);
         if (!$row) return self::noCertificates();
 
-        $now   = time();
-        $dates = [];
-        $rows  = [];
+        $now  = time();
+        $due  = [];
+        $rows = [];
 
         foreach (self::CERTIFICATES as $col => $label) {
-            $raw = $row->$col ?? null;
-            // '0000-00-00' is what this database holds for "never set"
-            if (empty($raw) || $raw === '0000-00-00' || !strtotime($raw)) {
+            if (!self::isDate($row->$col ?? null)) {
                 // A standard with no date still gets a row. Three quarters of
                 // the clients here hold one certificate rather than three, and
                 // a card that simply left the other two out would read as "you
                 // have one" when what it means is "two are not recorded".
-                $rows[] = ['label' => $label, 'onFile' => false, 'status' => 'none',
-                           'date' => null, 'at' => null, 'days' => null,
-                           'expired' => false, 'share' => 0];
+                $rows[] = self::blankCertificate($label);
                 continue;
             }
-            $at = strtotime($raw);
+
+            $at = strtotime($row->$col);
             // A certificate dated the 15th is valid THROUGH the 15th, so the
             // instant it runs out is the end of that day and not its midnight.
-            // Every figure below is measured from that one instant - the day
-            // count, the expired flag, and how many are still in date - so the
-            // three can never disagree with one another, and the clock the
-            // tile runs beside the day count cannot drift away from it either.
             $ends    = $at + 86400;
             $expired = $now >= $ends;
-            $days    = (int) floor(abs($now - $ends) / 86400);
 
-            $dates[] = ['label' => $label, 'at' => $at, 'ends' => $ends];
-            $rows[]  = [
-                'label'   => $label,
-                'onFile'  => true,
+            $typed   = $row->{self::renewalColumn($col)} ?? null;
+            $set     = !$expired && self::isDate($typed);
+            $auditAt = $expired ? null : ($set ? strtotime($typed)
+                                               : self::nextAnniversary($at, $now));
+
+            /* the instant the figure on this row counts to, and which way it
+               runs. Everything below comes off this one number, so the word,
+               the colour, the day count and the rail can never disagree. */
+            $mark = $expired ? $ends : $auditAt + 86400;
+            $ago  = $now >= $mark;
+            $days = (int) floor(abs($now - $mark) / 86400);
+
+            $due[]  = ['label' => $label, 'at' => $expired ? $at : $auditAt,
+                       'ends'  => $mark];
+
+            $rows[] = [
+                'label'    => $label,
+                'onFile'   => true,
                 // three states, and each one is written out as a word on the
                 // card as well as coloured - the colour here MEANS something,
                 // which is the one case where a red is not decoration
-                'status'  => $expired ? 'expired' : ($days <= self::RENEW_SOON_DAYS ? 'soon' : 'current'),
-                'date'    => date('j M Y', $at),
-                'at'      => $at,
-                'days'    => $days,
-                'expired' => $expired,
-                'share'   => 0,      // filled in below, once the longest is known
+                'status'   => $ago ? 'overdue'
+                                   : ($days <= self::RENEW_SOON_DAYS ? 'soon' : 'current'),
+                'date'     => date('j M Y', $at),
+                'at'       => $at,
+                'expired'  => $expired,
+                'ago'      => $ago,
+                'auditAt'  => $auditAt,
+                'auditOn'  => $auditAt ? date('j M Y', $auditAt) : null,
+                // whether a person typed this date or it was taken from the
+                // expiry. The card does not say which - a date is a date to
+                // the client - but a test can tell the two apart.
+                'auditSet' => $set,
+                'days'     => $days,
+                /* How far through this audit year it is - a real fraction at
+                   last. The cycle is twelve months by definition, so there is
+                   a whole to measure against. This rail used to compare a
+                   client's certificates against each OTHER, because the
+                   database held no issue date and nothing truer was available;
+                   a renewal date is that missing half.
+
+                   An overdue row fills the rail right across. The fraction
+                   has run out, so there is no longer anything to measure;
+                   what the rail has to do from that point on is be hard to
+                   miss, which an empty track is not. The colour comes from
+                   the row's own state, so it arrives red. */
+                'share'    => $ago ? 1 : min(1, $days / 365),
             ];
         }
-        if (!$dates) return self::noCertificates();
+        if (!$due) return self::noCertificates();
 
-        /* How long each one has left, against whichever has the most.
-           Scaled against the data rather than against an assumed three-year
-           cycle: this database holds no issue date, so "how far through its
-           life" cannot be worked out and a bar drawn as if it could would be
-           inventing the part nobody recorded. Longest-on-file is a comparison
-           between the client's own certificates, which is true by
-           construction. One certificate therefore fills its bar, and the day
-           count beside it is what carries the meaning. */
-        $longest = 0;
-        foreach ($rows as $r) if (!$r['expired'] && $r['onFile']) $longest = max($longest, $r['days']);
-        if ($longest > 0) {
-            foreach ($rows as &$r) {
-                if ($r['onFile'] && !$r['expired']) $r['share'] = $r['days'] / $longest;
-            }
-            unset($r);
-        }
+        usort($due, function ($a, $b) { return $a['ends'] <=> $b['ends']; });
+        $next = $due[0];
 
-        usort($dates, function ($a, $b) { return $a['at'] <=> $b['at']; });
-        $next = $dates[0];
-
-        $current = 0;
-        foreach ($dates as $d) if ($d['ends'] > $now) $current++;
+        $onSchedule = 0;
+        foreach ($rows as $r) if ($r['onFile'] && $r['status'] !== 'overdue') $onSchedule++;
 
         return [
-            'onFile'  => count($dates),
-            'current' => $current,
-            'share'   => $current / count($dates),
+            'onFile'  => count($due),
+            'current' => $onSchedule,
+            'share'   => $onSchedule / count($due),
             'label'   => $next['label'],
             'date'    => date('j M Y', $next['at']),
-            // the instant the nearest one runs out, as a unix timestamp, so
+            // the instant the nearest one falls due, as a unix timestamp, so
             // the tile can count towards it second by second rather than
             // print a day count that goes stale on a page left open
             'ends'    => $next['ends'],
@@ -166,6 +202,48 @@ class DashboardCharts
             // card that shows all three rather than only the nearest
             'rows'    => $rows,
         ];
+    }
+
+    /** the renewal column that belongs to an expiry column */
+    private static function renewalColumn($expiryColumn)
+    {
+        return str_replace('_expirydate', '_renewaldate', $expiryColumn);
+    }
+
+    /** a date this database will actually give an answer for */
+    private static function isDate($raw)
+    {
+        // '0000-00-00' is what these tables hold for "never set"
+        return !empty($raw) && $raw !== '0000-00-00' && strtotime($raw) !== false;
+    }
+
+    /** a standard with nothing recorded against it, in one place */
+    private static function blankCertificate($label)
+    {
+        return ['label' => $label, 'onFile' => false, 'status' => 'none',
+                'date' => null, 'at' => null, 'days' => null,
+                'expired' => false, 'ago' => false,
+                'auditAt' => null, 'auditOn' => null, 'auditSet' => false,
+                'share' => 0];
+    }
+
+    /**
+     * The first anniversary of a date that has not gone yet.
+     *
+     * Whole years rather than 365 days at a time: across a leap year 365 days
+     * walks the date backwards by one, so an audit that falls on the 1st of
+     * March would start arriving on the 29th of February and then drift on
+     * from there. strtotime keeps the day of the month.
+     */
+    private static function nextAnniversary($at, $now)
+    {
+        $a = $at;
+        if ($a > $now) {
+            while (($earlier = strtotime('-1 year', $a)) > $now) $a = $earlier;
+        } else {
+            while ($a <= $now) $a = strtotime('+1 year', $a);
+        }
+        return $a;
     }
 
     /**
@@ -700,11 +778,7 @@ class DashboardCharts
     private static function noCertificates()
     {
         $rows = [];
-        foreach (self::CERTIFICATES as $label) {
-            $rows[] = ['label' => $label, 'onFile' => false, 'status' => 'none',
-                       'date' => null, 'at' => null, 'days' => null,
-                       'expired' => false, 'share' => 0];
-        }
+        foreach (self::CERTIFICATES as $label) $rows[] = self::blankCertificate($label);
         return ['onFile' => 0, 'current' => 0, 'share' => 0, 'label' => null,
                 'date' => null, 'days' => null, 'ends' => null, 'expired' => false,
                 'rows' => $rows, 'empty' => true];
