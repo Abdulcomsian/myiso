@@ -715,12 +715,26 @@
     .amk-donut__seg  { animation: amk-draw 1.1s cubic-bezier(.22, .61, .36, 1) both; }
     .amk-gauge__fill { animation: amk-draw 1.1s cubic-bezier(.22, .61, .36, 1) both; }
     .amk-seg        { animation: amk-open .9s cubic-bezier(.22, .61, .36, 1) both; }
+    /* The line card was the one that arrived already finished, because it
+       has nothing a `from` can take away: a path has no width to grow and
+       no arc to draw round. So it gets the same wipe the segmented bar
+       uses, over the whole drawing - the line is drawn, the area pours in
+       under it, and each month's dot appears as the edge passes it, all
+       out of one rule and without a single coordinate being restated.
+
+       On the svg, not the box around it: that box carries the card's own
+       negative margins, while an svg already clips to its own viewport -
+       so the `to` this leaves behind takes away nothing that was ever
+       drawn. A hovered month's tooltip is a fixed element at the foot of
+       the page, well outside this, and is not clipped by it. */
+    .amk-area__svg  { animation: amk-open 1s cubic-bezier(.22, .61, .36, 1) both; }
 
     /* someone who asked their system for less movement gets the finished
        figures straight away, not a slower version of the same thing */
     @media (prefers-reduced-motion: reduce) {
         .amk-ring__fill, .amk-meter__fill, .amk-seg, .amk-track__fill,
-        .amk-cert__fill, .amk-chart__bar, .amk-donut__seg, .amk-gauge__fill {
+        .amk-cert__fill, .amk-chart__bar, .amk-donut__seg, .amk-gauge__fill,
+        .amk-area__svg {
             animation: none;
             transition: none;
         }
