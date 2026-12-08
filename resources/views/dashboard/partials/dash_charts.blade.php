@@ -199,8 +199,12 @@
         display: flex; align-items: flex-start; justify-content: space-between;
         gap: 10px; margin-bottom: 10px;
     }
+    /* Bigger at the client's asking, and the size alone: the weight,
+       the colour and the card are all as they were. It costs the card
+       no height - the head's height is set by the 34px badge beside
+       the title, and one line at 19px is 24.7px, still short of it. */
     .amk-tile__title {
-        margin: 0; font-size: 15px; font-weight: 600;
+        margin: 0; font-size: 19px; font-weight: 600;
         color: var(--amk-ink); line-height: 1.3;
     }
     .amk-tile__badge {
