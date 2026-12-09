@@ -972,9 +972,9 @@
                                 {{-- The next surveillance audit. Left empty, the client's dashboard counts
                                      to the next anniversary of the expiry date instead. --}}
                                 <div class="col-lg-4">
-                                    <label for="iso9001_renewaldate">Renewal due date:</label>
+                                    <label for="iso9001_renewaldate">Surveillance due date:</label>
                                     <input type="date" id="iso9001_renewaldate" max="2999-12-31"
-                                           name="iso9001_renewaldate" class="form-control" placeholder="Renewal Due Date">
+                                           name="iso9001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1036,9 +1036,9 @@
                                 </div>
 
                                 <div class="col-lg-4">
-                                    <label for="iso14001_renewaldate">Renewal due date:</label>
+                                    <label for="iso14001_renewaldate">Surveillance due date:</label>
                                     <input type="date" id="iso14001_renewaldate" max="2999-12-31"
-                                           name="iso14001_renewaldate" class="form-control" placeholder="Renewal Due Date">
+                                           name="iso14001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1100,9 +1100,9 @@
                                 </div>
 
                                 <div class="col-lg-4">
-                                    <label for="iso45001_renewaldate">Renewal due date:</label>
+                                    <label for="iso45001_renewaldate">Surveillance due date:</label>
                                     <input type="date" id="iso45001_renewaldate" max="2999-12-31"
-                                           name="iso45001_renewaldate" class="form-control" placeholder="Renewal Due Date">
+                                           name="iso45001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -1460,6 +1460,12 @@
                                         <span id="v_9001"> </span>
                                     </div>
                                     <div class="col-lg-4">
+                                        <label for="v_iso9001_renewaldate">Surveillance due date:</label>
+                                        <input type="date" id="v_iso9001_renewaldate" name="iso9001_renewaldate"
+                                               max="2999-12-31" class="form-control" placeholder="Surveillance Due Date"
+                                               readonly disabled>
+                                    </div>
+                                    <div class="col-lg-4">
                                         <label for="iso9001_expirydate">Expiry date:</label>
                                         <input type="date" id="iso9001_expirydate" name="iso9001_expirydate"
                                                max="2999-12-31" class="form-control" placeholder="Expiry Date"
@@ -1483,6 +1489,12 @@
                                         <span id="v_4001"> </span>
                                     </div>
                                     <div class="col-lg-4">
+                                        <label for="v_iso14001_renewaldate">Surveillance due date:</label>
+                                        <input type="date" id="v_iso14001_renewaldate" name="iso14001_renewaldate"
+                                               max="2999-12-31" class="form-control" placeholder="Surveillance Due Date"
+                                               readonly disabled>
+                                    </div>
+                                    <div class="col-lg-4">
                                         <label for="iso14001_expirydate">Expiry date:</label>
                                         <input type="date" id="iso14001_expirydate" name="iso14001_expirydate"
                                                max="2999-12-31" class="form-control" placeholder="Expiry Date"
@@ -1502,6 +1514,12 @@
                                         <label for="iso45001_certificate">ISO45001 Certificate:</label>
                                         <br>
                                         <span id="v_45001"> </span>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label for="v_iso45001_renewaldate">Surveillance due date:</label>
+                                        <input type="date" id="v_iso45001_renewaldate" name="iso45001_renewaldate"
+                                               max="2999-12-31" class="form-control" placeholder="Surveillance Due Date"
+                                               readonly disabled>
                                     </div>
                                     <div class="col-lg-4">
                                         <label for="iso45001_expirydate">Expiry date:</label>

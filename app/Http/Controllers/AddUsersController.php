@@ -430,7 +430,7 @@ return $list;
             if ($r === false || $e === false) continue;
 
             if ($r > $e) {
-                return $label . ': the renewal due date (' . date('j M Y', $r)
+                return $label . ': the surveillance due date (' . date('j M Y', $r)
                      . ') falls after the certificate expires (' . date('j M Y', $e)
                      . '). A surveillance audit cannot come after the certificate it checks.';
             }
