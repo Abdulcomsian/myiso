@@ -503,7 +503,17 @@ public function store(Request $request)
                 $request->file('iso9001_certificate')->move(public_path('/uploads/user'), $file_name);
                 $addusers->iso9001_certificate = $path;
 
-                $addusers->iso9001_expirydate = date("Y-m-d" , strtotime($request->iso9001_expirydate));
+                /* Guarded, the way the surveillance dates further down
+                   already are. This line only runs when a certificate
+                   FILE is attached, and an expiry left blank beside
+                   that file reached date() as a strtotime that had
+                   failed - which is 1970-01-01, a date forty years
+                   past, written onto a certificate just filed. One
+                   client carries it already. Null is what "not
+                   recorded" has always meant in this column, and the
+                   dashboard already draws a row for it. */
+                $when = strtotime((string) $request->iso9001_expirydate);
+                $addusers->iso9001_expirydate = $when ? date("Y-m-d", $when) : null;
 
                 $addusers->iso9001_description = $request->input('iso9001_description');
             }
@@ -518,7 +528,9 @@ public function store(Request $request)
                 $request->file('iso14001_certificate')->move(public_path('/uploads/user'), $iso14001_certificate_name);
                 $addusers->iso14001_certificate = $iso14001_certificate_path;
 
-                $addusers->iso14001_expirydate = date("Y-m-d" , strtotime($request->iso14001_expirydate));
+                // blank or unreadable: null, never 1970-01-01
+                $when = strtotime((string) $request->iso14001_expirydate);
+                $addusers->iso14001_expirydate = $when ? date("Y-m-d", $when) : null;
 
                 $addusers->iso14001_description = $request->input('iso14001_description');
             }
@@ -533,7 +545,9 @@ public function store(Request $request)
                 $request->file('iso45001_certificate')->move(public_path('/uploads/user'), $iso45001_certificate_name);
                 $addusers->iso45001_certificate = $iso45001_certificate_path;
 
-                $addusers->iso45001_expirydate = date("Y-m-d" , strtotime($request->iso45001_expirydate));
+                // blank or unreadable: null, never 1970-01-01
+                $when = strtotime((string) $request->iso45001_expirydate);
+                $addusers->iso45001_expirydate = $when ? date("Y-m-d", $when) : null;
 
                 $addusers->iso45001_description = $request->input('iso45001_description');
             }

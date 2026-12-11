@@ -335,16 +335,14 @@
 
                                 <div class="col-lg-4">
                                     <label for="iso9001_renewaldate">Surveillance due date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso9001_renewaldate" name="iso9001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso9001_renewaldate" max="2999-12-31"
+                                           name="iso9001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
                                     <label for="iso9001_expirydate">Expiry date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso9001_expirydate" name="iso9001_expirydate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso9001_expirydate" max="2999-12-31"
+                                           name="iso9001_expirydate" class="form-control" placeholder="Expiry Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -388,16 +386,14 @@
                                 
                                 <div class="col-lg-4">
                                     <label for="iso14001_renewaldate">Surveillance due date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso14001_renewaldate" name="iso14001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso14001_renewaldate" max="2999-12-31"
+                                           name="iso14001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
                                     <label for="iso14001_expirydate">Expiry date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso14001_expirydate" name="iso14001_expirydate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso14001_expirydate" max="2999-12-31"
+                                           name="iso14001_expirydate" class="form-control" placeholder="Expiry Date">
                                 </div>
                                 
                                 <div class="col-lg-4">
@@ -441,16 +437,14 @@
                                 
                                 <div class="col-lg-4">
                                     <label for="iso45001_renewaldate">Surveillance due date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso45001_renewaldate" name="iso45001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso45001_renewaldate" max="2999-12-31"
+                                           name="iso45001_renewaldate" class="form-control" placeholder="Surveillance Due Date">
                                 </div>
 
                                 <div class="col-lg-4">
                                     <label for="iso45001_expirydate">Expiry date:</label>
-                                    <div class="input-group">
-                                        <input type="text" id="iso45001_expirydate" name="iso45001_expirydate" class="form-control specialInput" placeholder="mm/dd/yyyy">
-                                    </div>
+                                    <input type="date" id="iso45001_expirydate" max="2999-12-31"
+                                           name="iso45001_expirydate" class="form-control" placeholder="Expiry Date">
                                 </div>
 
                                 <div class="col-lg-4">
@@ -516,49 +510,6 @@
             var image = document.getElementById('output');
             image.src = URL.createObjectURL(event.target.files[0]);
         };
-    </script>
-
-    <script>
-        $(document).ready(function() 
-        {
-            $('#iso9001_expirydate').datepicker({
-                dateFormat: 'mm/dd/yyyy',
-                autoclose: true,
-                onSelect: function(dateText, inst) {
-                    $(inst).val(dateText); // Write the value in the input
-                }
-            });
-        });
-    </script>
-
-    <script>
-        $(document).ready(function() {
-            $('#iso14001_expirydate').datepicker({
-                format: 'mm/dd/yyyy',
-                autoclose: true
-            });
-        });
-    </script>
-
-    <script>
-        $(document).ready(function() {
-            $('#iso45001_expirydate').datepicker({
-                format: 'mm/dd/yyyy',
-                autoclose: true
-            });
-        });
-    </script>
-
-    {{-- The surveillance dates, on the same picker as the three expiry
-         dates above. One block for all three rather than three more
-         copies of the same four lines. --}}
-    <script>
-        $(document).ready(function() {
-            $('#iso9001_renewaldate, #iso14001_renewaldate, #iso45001_renewaldate').datepicker({
-                format: 'mm/dd/yyyy',
-                autoclose: true
-            });
-        });
     </script>
 
 @endsection
