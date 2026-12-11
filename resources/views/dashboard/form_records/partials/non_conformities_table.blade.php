@@ -2,7 +2,7 @@
     <table class="am-table" id="amNcTable">
         <thead>
             <tr>
-                <th style="width:60px;">#</th>
+                <th style="width:60px;">NCR #</th>
                 <th>Type</th>
                 <th>Non-Conformity Category</th>
                 <th>Reported By</th>
