@@ -334,6 +334,13 @@
                                 </div>
 
                                 <div class="col-lg-4">
+                                    <label for="iso9001_renewaldate">Surveillance due date:</label>
+                                    <div class="input-group">
+                                        <input type="text" id="iso9001_renewaldate" name="iso9001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
                                     <label for="iso9001_expirydate">Expiry date:</label>
                                     <div class="input-group">
                                         <input type="text" id="iso9001_expirydate" name="iso9001_expirydate" class="form-control specialInput" placeholder="mm/dd/yyyy">
@@ -380,6 +387,13 @@
                                 </div>
                                 
                                 <div class="col-lg-4">
+                                    <label for="iso14001_renewaldate">Surveillance due date:</label>
+                                    <div class="input-group">
+                                        <input type="text" id="iso14001_renewaldate" name="iso14001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
                                     <label for="iso14001_expirydate">Expiry date:</label>
                                     <div class="input-group">
                                         <input type="text" id="iso14001_expirydate" name="iso14001_expirydate" class="form-control specialInput" placeholder="mm/dd/yyyy">
@@ -425,6 +439,13 @@
                                     <!--<button  type="button"  class="new-file-upload" onclick="document.getElementById('iso45001_certificate').click()">Attach File</button>-->
                                 </div>
                                 
+                                <div class="col-lg-4">
+                                    <label for="iso45001_renewaldate">Surveillance due date:</label>
+                                    <div class="input-group">
+                                        <input type="text" id="iso45001_renewaldate" name="iso45001_renewaldate" class="form-control specialInput" placeholder="mm/dd/yyyy">
+                                    </div>
+                                </div>
+
                                 <div class="col-lg-4">
                                     <label for="iso45001_expirydate">Expiry date:</label>
                                     <div class="input-group">
@@ -522,6 +543,18 @@
     <script>
         $(document).ready(function() {
             $('#iso45001_expirydate').datepicker({
+                format: 'mm/dd/yyyy',
+                autoclose: true
+            });
+        });
+    </script>
+
+    {{-- The surveillance dates, on the same picker as the three expiry
+         dates above. One block for all three rather than three more
+         copies of the same four lines. --}}
+    <script>
+        $(document).ready(function() {
+            $('#iso9001_renewaldate, #iso14001_renewaldate, #iso45001_renewaldate').datepicker({
                 format: 'mm/dd/yyyy',
                 autoclose: true
             });

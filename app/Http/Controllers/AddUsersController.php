@@ -568,8 +568,16 @@ public function store(Request $request)
                 dropped. Empty stays null rather than becoming 1970-01-01,
                 which is what strtotime('') turns into. */
              foreach (['iso9001', 'iso14001', 'iso45001'] as $std) {
-                 $addusers->{$std . '_renewaldate'} = $request->filled($std . '_renewaldate')
-                     ? $request->input($std . '_renewaldate') : null;
+                 /* Read, not taken as typed. The Add User page's picker
+                    hands back mm/dd/yyyy, which a DATE column will not
+                    take - the expiry dates above are put through
+                    strtotime for that same reason. Anything that is not
+                    a date at all stays null rather than becoming
+                    1970-01-01, which is what date() makes of a
+                    strtotime that failed. */
+                 $when = $request->filled($std . '_renewaldate')
+                       ? strtotime($request->input($std . '_renewaldate')) : false;
+                 $addusers->{$std . '_renewaldate'} = $when ? date('Y-m-d', $when) : null;
              }
              $addusers->audit_comment=$request->input('audit_comment');
 
